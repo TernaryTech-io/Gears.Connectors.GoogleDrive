@@ -14,11 +14,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Core\Gears.Core.csproj" />
+    <PackageReference Include="Gears.Core" />
   </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="Gears.Connectors.GoogleDrive.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md;LICENSE" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
 
 </Project>
