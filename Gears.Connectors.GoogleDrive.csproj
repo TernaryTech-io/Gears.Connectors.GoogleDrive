@@ -11,6 +11,8 @@
     <RootNamespace>Gears.Connectors.GoogleDrive</RootNamespace>
     <Description>The Gears Google Drive connector: My Drive, shared drives and folders as connected storage, with service account and sign-in credentials, drive and folder pickers and nodes. Install it in Gears from Administration › Settings › Connectors.</Description>
     <PackageTags>gears;gears-connector;google-drive</PackageTags>
+    <!-- The tests are a project of their own, below this one. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
