@@ -18,6 +18,6 @@
     <PackageProjectUrl>https://github.com/TernaryTech-io/Gears.Connectors.GoogleDrive</PackageProjectUrl>
     <RepositoryUrl>https://github.com/TernaryTech-io/Gears.Connectors.GoogleDrive</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageTags>gears;gears-connector</PackageTags>
+    <PackageTags>gears;gears-connector;google-drive</PackageTags>
   </PropertyGroup>
 </Project>
