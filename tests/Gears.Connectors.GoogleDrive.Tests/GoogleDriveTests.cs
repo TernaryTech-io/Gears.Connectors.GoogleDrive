@@ -61,8 +61,11 @@ public class GoogleDriveTests
         Assert.Equal("Google Drive", connector.Name);
         Assert.Equal(["google-service-account", "google-sign-in"], connector.Credentials.Order(StringComparer.Ordinal));
         Assert.Equal([GoogleDriveConnector.StorageKind], connector.Storages);
-        Assert.Equal([GoogleDriveConnector.Drives, GoogleDriveConnector.Folders], connector.Options.Order(StringComparer.Ordinal));
-        Assert.Equal(["google-drive.create-folder", "google-drive.export-pdf", "google-drive.find", "google-drive.share"], connector.NodeTypes.Order(StringComparer.Ordinal));
+        Assert.Equal([GoogleDriveConnector.Drives, GoogleDriveConnector.Folders, GoogleDriveConnector.Sheets, GoogleDriveConnector.Spreadsheets], connector.Options.Order(StringComparer.Ordinal));
+        Assert.Equal(["google-drive.create-folder", "google-drive.export-pdf", "google-drive.find", "google-drive.share",
+            "google-sheets.append-or-update-row", "google-sheets.append-row", "google-sheets.clear-sheet", "google-sheets.create-sheet",
+            "google-sheets.create-spreadsheet", "google-sheets.delete-column", "google-sheets.delete-rows", "google-sheets.delete-sheet",
+            "google-sheets.delete-spreadsheet", "google-sheets.get-rows", "google-sheets.update-row"], connector.NodeTypes.Order(StringComparer.Ordinal));
         var kind = Registry.StorageKind(GoogleDriveConnector.StorageKind)!;
         Assert.Equal("google-service-account,google-sign-in", kind.Credentials);
         Assert.Equal(GoogleDriveConnector.Folders, kind.Settings.Single(f => f.Name == "folder").Source);

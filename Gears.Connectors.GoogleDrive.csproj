@@ -3,14 +3,14 @@
   <!--
     The Google Drive connector: My Drive, shared drives and folders as connected storage (with
     Drive's change feed), a service account or a person's sign-in as its credential, drive and
-    folder pickers, and nodes. It isn't shipped with Gears: it's published as a package, and an
+    folder pickers, and nodes; and Google Sheets as External Data Sources, with nodes. It isn't shipped with Gears: it's published as a package, and an
     admin installs it (Administration > Connectors), so it's the example of an installed connector.
     It talks to Drive's REST API through ConnectorHttp, with no Google SDK.
   -->
   <PropertyGroup>
     <RootNamespace>Gears.Connectors.GoogleDrive</RootNamespace>
-    <Description>The Gears Google Drive connector: My Drive, shared drives and folders as connected storage, with service account and sign-in credentials, drive and folder pickers and nodes. Install it in Gears from Administration › Settings › Connectors.</Description>
-    <PackageTags>gears;gears-connector;google-drive</PackageTags>
+    <Description>The Gears Google Drive connector: My Drive, shared drives and folders as connected storage, Google Sheets as External Data Sources, service account and sign-in credentials, and pickers and nodes for both. Install it in Gears from Administration › Settings › Connectors.</Description>
+    <PackageTags>gears;gears-connector;google-drive;google-sheets</PackageTags>
     <!-- The tests are a project of their own, below this one. -->
     <DefaultItemExcludes>$(DefaultItemExcludes);tests/**</DefaultItemExcludes>
   </PropertyGroup>

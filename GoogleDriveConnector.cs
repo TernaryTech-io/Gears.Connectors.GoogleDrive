@@ -2,7 +2,7 @@ using Gears.Connectors;
 using Gears.Connectors.GoogleDrive;
 
 [assembly: GearsConnector("Google Drive", Key = GoogleDriveConnector.Key, Icon = "brand-google-drive",
-    Description = "My Drive, shared drives and folders as connected storage, with drive and folder pickers and nodes.",
+    Description = "My Drive, shared drives and folders as connected storage, Google Sheets as External Data Sources, and nodes for both.",
     DocsUrl = "https://developers.google.com/workspace/drive/api/guides/about-sdk")]
 
 namespace Gears.Connectors.GoogleDrive;
@@ -22,6 +22,15 @@ public static class GoogleDriveConnector
     /// <summary>The folder picker's key.</summary>
     public const string Folders = "google-drive.folders";
 
+    /// <summary>The External Data Source kind's key.</summary>
+    public const string SheetsKind = "GoogleSheets";
+
+    /// <summary>The spreadsheet picker's key.</summary>
+    public const string Spreadsheets = "google-drive.spreadsheets";
+
+    /// <summary>The picker's key for a spreadsheet's sheets.</summary>
+    public const string Sheets = "google-drive.sheets";
+
     /// <summary>What a node's credential picker takes: either Google shape.</summary>
     public const string CredentialKinds = GoogleServiceAccountCredentials.Shape + "," + GoogleSignInCredentials.Shape;
 
@@ -30,4 +39,7 @@ public static class GoogleDriveConnector
 
     /// <summary>Drive's API address.</summary>
     public const string ApiUrl = "https://www.googleapis.com/";
+
+    /// <summary>The Sheets API's address.</summary>
+    public const string SheetsUrl = "https://sheets.googleapis.com/";
 }

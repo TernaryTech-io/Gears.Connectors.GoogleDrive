@@ -179,7 +179,7 @@ public sealed class GoogleDriveClient : IDisposable
     /// <summary>How much of an upload goes in one request: a multiple of 256 KiB, as Drive asks.</summary>
     public const int UploadChunk = 8 * 1024 * 1024;
 
-    private static readonly SocketsHttpHandler Network = new() { PooledConnectionLifetime = TimeSpan.FromMinutes(5), AllowAutoRedirect = false };
+    internal static readonly SocketsHttpHandler Network = new() { PooledConnectionLifetime = TimeSpan.FromMinutes(5), AllowAutoRedirect = false };
 
     /// <summary>How Drive's JSON is read and written.</summary>
     public static JsonSerializerOptions Json { get; } = new(JsonSerializerDefaults.Web)
@@ -238,11 +238,13 @@ public sealed class GoogleDriveClient : IDisposable
     /// <param name="pageSize">At most this many (Drive gives at most 1000).</param>
     /// <param name="orderBy">How to sort (<c>folder,name</c>).</param>
     /// <param name="token">A token to cancel the call.</param>
-    public Task<DriveFileList> ListAsync(string q, string? driveId, string? pageToken, int pageSize, string? orderBy = "folder,name", CancellationToken token = default)
+    /// <param name="allDrives">With no <paramref name="driveId"/>, look on the shared drives the credential is a member of too.</param>
+    public Task<DriveFileList> ListAsync(string q, string? driveId, string? pageToken, int pageSize, string? orderBy = "folder,name", CancellationToken token = default,
+        bool allDrives = false)
     {
         var query = Query(("q", q), ("fields", $"nextPageToken,files({FileFields})"), ("pageSize", Math.Clamp(pageSize, 1, 1000).ToString()),
             ("pageToken", pageToken), ("orderBy", orderBy), ("supportsAllDrives", "true"), ("includeItemsFromAllDrives", "true"),
-            ("corpora", string.IsNullOrEmpty(driveId) ? "user" : "drive"), ("driveId", string.IsNullOrEmpty(driveId) ? null : driveId));
+            ("corpora", !string.IsNullOrEmpty(driveId) ? "drive" : allDrives ? "allDrives" : "user"), ("driveId", string.IsNullOrEmpty(driveId) ? null : driveId));
         return GetRequiredAsync<DriveFileList>($"drive/v3/files{query}", token);
     }
 
@@ -292,8 +294,16 @@ public sealed class GoogleDriveClient : IDisposable
 
     /// <summary>Makes a folder.</summary>
     public Task<DriveFile> CreateFolderAsync(string parentId, string name, CancellationToken token = default)
+        => CreateAsync(parentId, name, FolderType, token);
+
+    /// <summary>Makes a folder, or one of Google's own files (a spreadsheet), which starts blank.</summary>
+    /// <param name="parentId">The folder it goes in; null for the top of My Drive.</param>
+    /// <param name="name">Its name.</param>
+    /// <param name="mimeType">Its MIME type.</param>
+    /// <param name="token">A token to cancel the call.</param>
+    public Task<DriveFile> CreateAsync(string? parentId, string name, string mimeType, CancellationToken token = default)
         => SendJsonAsync(HttpMethod.Post, $"drive/v3/files{Query(("fields", FileFields), ("supportsAllDrives", "true"))}",
-            new JsonObject { ["name"] = name, ["mimeType"] = FolderType, ["parents"] = new JsonArray(parentId) }, token);
+            new JsonObject { ["name"] = name, ["mimeType"] = mimeType, ["parents"] = new JsonArray(string.IsNullOrEmpty(parentId) ? "root" : parentId) }, token);
 
     /// <summary>Renames or moves a file or folder, or changes other metadata.</summary>
     /// <param name="id">The file.</param>
@@ -470,8 +480,8 @@ public sealed class GoogleDriveClient : IDisposable
     private async Task<T> GetRequiredAsync<T>(string address, CancellationToken token)
         => await GetJsonAsync<T>(address, token) ?? throw new GoogleDriveException(HttpStatusCode.OK, null, "Drive answered with nothing.");
 
-    /// <summary>Throws <see cref="GoogleDriveException"/> with Drive's own message when the request failed.</summary>
-    private static async Task EnsureAsync(HttpResponseMessage response, CancellationToken token)
+    /// <summary>Throws <see cref="GoogleDriveException"/> with Google's own message when the request failed.</summary>
+    internal static async Task EnsureAsync(HttpResponseMessage response, CancellationToken token, string service = "Google Drive", string thing = "file")
     {
         if (response.IsSuccessStatusCode)
             return;
@@ -492,9 +502,9 @@ public sealed class GoogleDriveClient : IDisposable
         throw new GoogleDriveException(response.StatusCode, reason, response.StatusCode switch
         {
             HttpStatusCode.Unauthorized => $"Google refused the credential ({status}): {message ?? "sign in again."}",
-            HttpStatusCode.Forbidden => $"Google Drive refused it ({reason ?? status.ToString()}): {message ?? "the credential may not do this."}",
-            HttpStatusCode.NotFound => $"Google Drive has no such file, or the credential can't see it: {message}",
-            _ => $"Google Drive answered {status} {response.ReasonPhrase}{(message is null ? "." : $": {message}")}"
+            HttpStatusCode.Forbidden => $"{service} refused it ({reason ?? status.ToString()}): {message ?? "the credential may not do this."}",
+            HttpStatusCode.NotFound => $"{service} has no such {thing}, or the credential can't see it: {message}",
+            _ => $"{service} answered {status} {response.ReasonPhrase}{(message is null ? "." : $": {message}")}"
         });
     }
 
